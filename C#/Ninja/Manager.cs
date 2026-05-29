@@ -2,7 +2,82 @@
 
 using System;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Ninja.Native;
+
+/// <summary>
+/// Represents a shuriken with its name and state.
+/// </summary>
+public record ShurikenInfo(string Name, string State);
+
+/// <summary>
+/// Result of listing shurikens - either a list of shurikens or a list of errors.
+/// </summary>
+public class ShurikenListResult
+{
+    /// <summary>
+    /// The list of shurikens if successful.
+    /// </summary>
+    public ShurikenInfo[]? Shurikens { get; set; }
+
+    /// <summary>
+    /// The error messages if the operation failed.
+    /// </summary>
+    public string[]? Errors { get; set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the operation was successful.
+    /// </summary>
+    public bool IsSuccess => Shurikens != null;
+
+    /// <summary>
+    /// Gets the error messages if the operation failed, or null if successful.
+    /// </summary>
+    public string[]? GetErrors() => Errors;
+
+    /// <summary>
+    /// Attempts to deserialize the JSON as a ShurikenListResult.
+    /// The JSON is either an array of [name, state] pairs (Left/success)
+    /// or an array of error strings (Right/failure).
+    /// </summary>
+    public static ShurikenListResult FromJson(string json)
+    {
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        
+        // Try to determine if it's an array of strings (errors) or array of arrays (shurikens)
+        using (var doc = JsonDocument.Parse(json))
+        {
+            if (doc.RootElement.ValueKind == JsonValueKind.Array && doc.RootElement.GetArrayLength() > 0)
+            {
+                var firstElement = doc.RootElement[0];
+                
+                // Check if first element is an array (shurikens) or string (errors)
+                if (firstElement.ValueKind == JsonValueKind.Array)
+                {
+                    // This is the Left variant - array of [name, state] pairs
+                    var shurikens = JsonSerializer.Deserialize<string[][]>(json, options) ?? Array.Empty<string[]>();
+                    return new ShurikenListResult
+                    {
+                        Shurikens = shurikens.Select(pair => new ShurikenInfo(pair[0], pair[1])).ToArray()
+                    };
+                }
+                else if (firstElement.ValueKind == JsonValueKind.String)
+                {
+                    // This is the Right variant - array of error strings
+                    var errors = JsonSerializer.Deserialize<string[]>(json, options) ?? Array.Empty<string>();
+                    return new ShurikenListResult
+                    {
+                        Errors = errors
+                    };
+                }
+            }
+        }
+        
+        // Empty array case
+        return new ShurikenListResult { Shurikens = Array.Empty<ShurikenInfo>() };
+    }
+}
 
 /// <summary>
 /// High-level manager for Ninja operations.
@@ -247,6 +322,43 @@ public class Manager : IDisposable
     {
         ThrowIfDisposed();
         return NinjaNative.RegistryGetShurikenAsync(_manager, name);
+    }
+
+    /// <summary>
+    /// Lists all shurikens synchronously.
+    /// </summary>
+    public ShurikenListResult ListShurikens(bool withState = false)
+    {
+        ThrowIfDisposed();
+        string json = NinjaNative.ListShurikensSync(_manager, withState, out IntPtr error);
+        ThrowIfError(error);
+
+        try
+        {
+            return ShurikenListResult.FromJson(json);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException($"Failed to deserialize shuriken list. JSON: {json}. Error: {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
+    /// Lists all shurikens asynchronously.
+    /// </summary>
+    public async Task<ShurikenListResult> ListShurikensAsync(bool withState = false)
+    {
+        ThrowIfDisposed();
+        string json = await NinjaNative.ListShurikensAsync(_manager, withState);
+
+        try
+        {
+            return ShurikenListResult.FromJson(json);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException($"Failed to deserialize shuriken list. JSON: {json}. Error: {ex.Message}", ex);
+        }
     }
 
     /// <summary>

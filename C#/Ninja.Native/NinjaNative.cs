@@ -6,7 +6,7 @@ public delegate void AsyncCallback(int result, IntPtr userData);
 
 internal static class ExternalMethods
 {
- [DllImport("ninja", CallingConvention = CallingConvention.Cdecl)]
+    [DllImport("ninja", CallingConvention = CallingConvention.Cdecl)]
     public static extern void ninja_clear_last_error();
 
     [DllImport("ninja", CallingConvention = CallingConvention.Cdecl)]
@@ -92,6 +92,12 @@ internal static class ExternalMethods
 
     [DllImport("ninja", CallingConvention = CallingConvention.Cdecl)]
     public static extern void ninja_registry_get_shuriken_async(IntPtr manager, IntPtr name, IntPtr callback, IntPtr user_data);   
+
+    [DllImport("ninja", CallingConvention = CallingConvention.Cdecl)]
+    public static extern int ninja_list_shurikens_sync(IntPtr manager, bool with_state, IntPtr output, IntPtr out_err);
+
+    [DllImport("ninja", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void ninja_list_shurikens_async(IntPtr manager, bool with_state, IntPtr callback, IntPtr user_data);
 }
 
 internal static class NinjaMarshal
@@ -413,5 +419,74 @@ public class NinjaNative
             ExternalMethods.ninja_registry_get_shuriken_async(manager, namePtr, callbackPtr, userData);
             NinjaMarshal.FreeString(namePtr);
         });
+    }
+
+    public static string ListShurikensSync(IntPtr manager, bool withState, out IntPtr error)
+    {
+        IntPtr outPtr = Marshal.AllocHGlobal(Marshal.SizeOf<IntPtr>());
+        IntPtr errPtr = Marshal.AllocHGlobal(Marshal.SizeOf<IntPtr>());
+        
+        int result = ExternalMethods.ninja_list_shurikens_sync(manager, withState, outPtr, errPtr);
+        
+        string output = string.Empty;
+        if (result == 0)
+        {
+            IntPtr stringPtr = Marshal.ReadIntPtr(outPtr);
+            if (stringPtr != IntPtr.Zero)
+            {
+                output = Marshal.PtrToStringAnsi(stringPtr) ?? string.Empty;
+                FreeString(stringPtr);
+            }
+        }
+        
+        error = errPtr;
+        Marshal.FreeHGlobal(outPtr);
+        return output;
+    }
+
+    public static Task<string> ListShurikensAsync(IntPtr manager, bool withState)
+    {
+        var tcs = new TaskCompletionSource<string>();
+        var handle = GCHandle.Alloc(tcs);
+
+        try
+        {
+            AsyncCallback callback = (result, userData) =>
+            {
+                try
+                {
+                    #pragma warning disable CS8600
+                    var target = (TaskCompletionSource<string>)GCHandle.FromIntPtr(userData).Target;
+                    #pragma warning restore CS8600
+                    if (target == null)
+                    {
+                        throw new InvalidOperationException("TaskCompletionSource is null");
+                    }
+                    else
+                    {
+                        target.SetResult(string.Empty);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    tcs.SetException(ex);
+                }
+                finally
+                {
+                    GCHandle.FromIntPtr(userData).Free();
+                }
+            };
+
+            IntPtr callbackPtr = Marshal.GetFunctionPointerForDelegate(callback);
+            IntPtr userDataPtr = GCHandle.ToIntPtr(handle);
+            ExternalMethods.ninja_list_shurikens_async(manager, withState, callbackPtr, userDataPtr);
+        }
+        catch
+        {
+            handle.Free();
+            throw;
+        }
+
+        return tcs.Task;
     }
 }
