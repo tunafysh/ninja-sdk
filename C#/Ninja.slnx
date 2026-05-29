@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="Ninja.Native/Ninja.Native.csproj" />
+    <Project Path="Ninja/Ninja.csproj" />
+</Solution>

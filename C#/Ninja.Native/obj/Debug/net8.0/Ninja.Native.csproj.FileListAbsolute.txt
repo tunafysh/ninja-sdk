@@ -1,0 +1,13 @@
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/bin/Debug/net8.0/libninja.so
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/Ninja.Native.GeneratedMSBuildEditorConfig.editorconfig
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/Ninja.Native.AssemblyInfoInputs.cache
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/Ninja.Native.AssemblyInfo.cs
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/Ninja.Native.csproj.CoreCompileInputs.cache
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/Ninja.Native.sourcelink.json
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/Ninja.Native.dll
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/refint/Ninja.Native.dll
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/Ninja.Native.pdb
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/bin/Debug/net8.0/Ninja.Native.deps.json
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/bin/Debug/net8.0/Ninja.Native.dll
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/bin/Debug/net8.0/Ninja.Native.pdb
+/home/tunafysh/Desktop/ninja-sdk/C#/Ninja.Native/obj/Debug/net8.0/ref/Ninja.Native.dll

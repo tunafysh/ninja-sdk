@@ -1,0 +1,17 @@
+[package]
+name = "ninja"
+version = "1.14.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+name = "ninja"
+crate-type = ["cdylib"]
+
+[dependencies]
+either = "1.16.0"
+ninja-core = "1.14.0"
+pyo3 = "0.28.3"
+pyo3-async-runtimes = { version = "0.28.0", features = ["tokio", "tokio-runtime"] }
+pythonize = "0.28.0"
+tokio = "1.52.3"
